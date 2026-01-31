@@ -145,6 +145,12 @@ class QwenAttention(nn.Module):
         freqs_cos = cos_vals[None, :, None, :]
         freqs_sin = sin_vals[None, :, None, :]
 
+        # Handle sequence length mismatch
+        if freqs_cos.shape[1] != x_real.shape[1]:
+            freqs_cos = freqs_cos[:, : x_real.shape[1], :, :]
+            freqs_sin = freqs_sin[:, : x_real.shape[1], :, :]
+
+        # Handle feature dimension mismatch
         if freqs_cos.shape[-1] != x_real.shape[-1]:
             freqs_cos = freqs_cos[..., : x_real.shape[-1]]
             freqs_sin = freqs_sin[..., : x_real.shape[-1]]
